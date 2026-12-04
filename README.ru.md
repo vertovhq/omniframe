@@ -50,7 +50,7 @@ OmniFrame — MCP-сервер, поэтому любой MCP-клиент мо�
 4. Напиши в чат, по порядку (файлы лежат в [`examples/media/`](examples/media/README.md)):
    - `Вызови studio_guide и следуй рабочему порядку из него.`
    - `Прочитай examples/media/sample-voiceover.txt и озвучь его через synthesize_voiceover, проект demo.`
-   - `Отрендери stills из examples/plans/graphics_9x16.json в проекте demo на 1, 4 и 8 секундах. Покажи кадры.`
+   - `Отрендери stills из examples/plans/graphics_9x16.json в проекте demo на 1, 4 и 8 секундах (убери блок music или положи любой mp3 в audio/music.mp3). Покажи кадры.`
 
    Потом попроси preview, final, `qa_verify_video` и `export_package`. План читает
    `audio/voice.words.json` из папки проекта, поэтому озвучка и рендер должны идти в один проект.

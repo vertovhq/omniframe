@@ -1,12 +1,47 @@
 # OmniFrame
 
-An MCP video studio for vertical video (TikTok, YouTube Shorts, YouTube). The AI model in your
+[![CI](https://github.com/vertovhq/omniframe/actions/workflows/ci.yml/badge.svg)](https://github.com/vertovhq/omniframe/actions/workflows/ci.yml)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
+[![Kiroween 2026: Frankenstein](https://img.shields.io/badge/Kiroween%202026-Frankenstein-D9F21D?labelColor=0B0C10)](https://kiroween.devpost.com/rules)
+
+An MCP video studio for vertical and widescreen video (TikTok, YouTube Shorts, YouTube). The AI model in your
 client directs the edit. OmniFrame gives it eyes, ears and hands: it watches and listens to footage,
-makes voiceovers, renders, checks the technical quality and packages the upload.
+makes voiceovers, renders, checks technical quality and packages the upload.
 
-Made by VertovHQ. Built with Kiro for Kiroween 2026. Repository: https://github.com/vertovhq/omniframe
+Made by VertovHQ. Built with Kiro for **Kiroween 2026 (Frankenstein category)**. Repository: https://github.com/vertovhq/omniframe · Русская версия: [README.ru.md](README.ru.md).
 
-Русская версия: [README.ru.md](README.ru.md).
+![OmniFrame — the eyes, ears and hands of your AI video editor](docs/hero.jpg)
+
+## Category: Frankenstein — six open parts stitched into one body
+
+The Kiroween rules ask for a project that will *"stitch together a chimera of technologies into one
+app"* (https://kiroween.devpost.com/rules). OmniFrame turns a text/vision chat model into a full video
+production studio by fusing six disparate open technologies behind one local MCP server:
+
+- **Brain (your IDE's model):** makes every creative decision through MCP (`Kiro`, `Cursor`, `VS Code`, `Antigravity`, `Claude Code`).
+- **Eyes (`FFmpeg` + `Pillow`):** shot detection, contact sheets and exact frame crops returned directly as images to the model (`watch_video`, `get_frames`).
+- **Ears (`faster-whisper` + `NumPy` DSP):** word-level transcripts, beat grids and onset sound events (`watch_video`, `calculate_beat_grid`).
+- **Voice & Sound (`ElevenLabs`, `edge-tts`, `Gemini TTS`, `Freesound` + Python synthesis):** word-timed voiceovers mastered to -14 LUFS, synthesized SFX (`whoosh`, `pop`, `hit`) and CC0 music/SFX search.
+- **Hands (`React` + `Remotion` + `Node.js` + `FFmpeg`):** frame-exact kinetic graphics, live-compiled custom TSX components, footage cutting, two-pass `loudnorm` + true-peak limiter, deterministic technical QA and upload packaging.
+
+![OmniFrame Frankenstein architecture: six open parts stitched into one body](docs/frankenstein-architecture.jpg)
+
+### Real output — one prompt in Kiro (and the demo itself was cut by OmniFrame)
+
+In a single Kiro session, one prompt produced a finished 15-second 1080×1920 video with custom hand-drawn React/Remotion scenes, word-timed captions, voiceover, per-cut SFX, technical QA and export package. The Kiroween submission demo video itself was also directed and rendered with OmniFrame.
+
+![One prompt in Kiro, finished 1080x1920 video out](docs/demo-result.jpg)
+
+## How it was built with Kiro
+
+OmniFrame v2 was built spec-first inside Kiro using its full customization stack:
+
+- **Spec-driven development:** [`.kiro/specs/omniframe/`](.kiro/specs/omniframe/requirements.md) holds the full [`requirements.md`](.kiro/specs/omniframe/requirements.md), [`design.md`](.kiro/specs/omniframe/design.md) and [`tasks.md`](.kiro/specs/omniframe/tasks.md). Each task names the design sections, files to touch and verification steps.
+- **Steering docs:** [`.kiro/steering/product.md`](.kiro/steering/product.md), [`tech.md`](.kiro/steering/tech.md) and [`engine.md`](.kiro/steering/engine.md) enforce product principles (no creative gates), MCP tool conventions (`tool_result` images, detached background jobs) and deterministic Remotion rendering.
+- **Agent hooks:** [`.kiro/hooks/engine-typecheck-on-save.json`](.kiro/hooks/engine-typecheck-on-save.json) typechecks the Remotion TypeScript engine on every save; [`.kiro/hooks/tests-after-task.json`](.kiro/hooks/tests-after-task.json) runs the Python test suite whenever a spec task completes.
+- **MCP & Kiro Power:** [`.kiro/settings/mcp.json`](.kiro/settings/mcp.json) wires OmniFrame directly into Kiro, and [`kiro-power/`](kiro-power/README.md) packages the MCP server plus working guide as an installable Kiro Power.
+- **Factual build log:** [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md) records every task, model used, bugs caught and verified test runs (500+ automated tests passing across Python 3.11–3.14, TypeScript typecheck and Linux E2E scenarios in CI).
 
 ## What OmniFrame does
 
@@ -48,11 +83,12 @@ QA and export.
 4. Ask in the chat, in this order (files are in [`examples/media/`](examples/media/README.md)):
    - `Call studio_guide and follow its working order.`
    - `Read examples/media/sample-voiceover.txt and voice it with synthesize_voiceover, project demo.`
-   - `Render stills of examples/plans/graphics_9x16.json in project demo at 1, 4 and 8 seconds. Show me the frames.`
+   - `Render stills of examples/plans/graphics_9x16.json in project demo at 1, 4 and 8 seconds (omit the music block, or place any mp3 at audio/music.mp3). Show me the frames.`
 
    Then ask for the preview, the final render, `qa_verify_video` and `export_package`. The plan
    reads `audio/voice.words.json` from the project folder, so the voice step must use the same project
-   name as the render.
+   name as the render. Built-in sound effects (`whoosh.mp3`, `hit.wav`) are synthesized automatically;
+   `audio/music.mp3` is optional (drop the `music` block or download a CC0 track with `search_sfx`).
 
    For production-quality voice, add your ElevenLabs API key to .env (ELEVENLABS_API_KEY). Without a key OmniFrame falls back to a free voice so the example still runs.
 
@@ -191,33 +227,14 @@ AI video clips through Google Flow (Veo) are coming in the next update.
   Claude Haiku 5.5 for smaller tasks, all inside Kiro. The edit is only as good as the direction the
   model gives OmniFrame, so each step ends with pictures the user can check.
 
-## How it was built with Kiro
-
-- **Spec.** `.kiro/specs/omniframe/` holds the requirements, the design and the task list. Each task
-  names the design sections to read, the files to touch and its verify steps.
-- **Steering.** `.kiro/steering/product.md`, `tech.md` and `engine.md` set the product rules (no
-  creative gates), the code conventions (tools return pictures through `tool_result`, long work runs
-  as jobs) and the engine rules.
-- **Hooks.** `.kiro/hooks/` runs the engine typecheck on every save of an engine source file. It also
-  runs the test suite when a spec task is marked done.
-- **MCP.** `.kiro/settings/mcp.json` registers OmniFrame in Kiro. After a reload, the chat calls its tools.
-- **Build log.** [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md) has an entry per task: the model used, what
-  was built, the bugs and their fixes, and what was verified.
-
 ## Disclosure
 
-OmniFrame grew from ATLAS, the author's personal script written before the hackathon. The first MCP
-prototype (v1) was built in ZCode during the submission period (first commit 2026-11-04). v2 was
-rebuilt spec-first in Kiro; the spec, steering, hooks and build log are in `.kiro/` and
-`docs/BUILD_LOG.md`.
-
-## Category: Frankenstein
-
-The Kiroween rules ask for a project that will "stitch together a chimera of technologies into one
-app" (https://kiroween.devpost.com/rules). OmniFrame does that. A chat model directs a frame-exact React
-renderer (Remotion), ffmpeg audio and video processing, speech recognition (faster-whisper), voices
-(edge-tts, ElevenLabs, Gemini) and Freesound sounds. The model
-sees the video through contact sheets and stills.
+OmniFrame grew from ATLAS, the author's personal script written before the hackathon (all pre-existing
+ATLAS `skills/` were removed from this repository). The first MCP prototype (v1) was built in ZCode
+during the submission period (first commit 2026-11-04). **OmniFrame v2** — the current architecture,
+v2 Remotion engine, motion kit, 14 MCP tools, Kiro Power and test suite — was rebuilt from scratch
+spec-first in Kiro during Kiroween 2026; the spec, steering, hooks and build log are in `.kiro/` and
+[`docs/BUILD_LOG.md`](docs/BUILD_LOG.md).
 
 ## Third-party code and assets
 

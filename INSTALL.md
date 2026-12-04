@@ -160,7 +160,7 @@ In the Kiro chat:
 
 1. `Call studio_guide and follow its working order.`
 2. `Read examples/media/sample-voiceover.txt and voice it with synthesize_voiceover, project demo.`
-3. `Render stills of examples/plans/graphics_9x16.json in project demo at 1, 4 and 8 seconds. Show me the frames.`
+3. `Render stills of examples/plans/graphics_9x16.json in project demo at 1, 4 and 8 seconds (omit the music block, or place any mp3 at audio/music.mp3). Show me the frames.`
 4. When the stills look right: `Render a preview, then the final of the same plan.`
 5. `Run qa_verify_video on the final file.` Then `export_package` for the upload folder.
 
